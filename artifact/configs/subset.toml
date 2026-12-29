@@ -1,0 +1,30 @@
+# Representative subset: reproduces the qualitative results of RQ1 and RQ2 in a few
+# hours on a laptop (TACAS asks for <= 8 h). Size it with:
+#     ./artifact.sh estimate subset
+# TODO(author): the expected time below must match the README.
+include = "base.toml"
+
+[run]
+level = "subset"
+# TODO(author): pick, per family, instances that keep the shape of the paper's
+# results: the largest ones the monolithic baselines solve, a few where they time out
+# and the compositional approach still succeeds, and the largest the full
+# configuration solves within the reduced timeout. Globs are allowed.
+cases = [
+    "cases/AT/AT-[1-5]-[1-5].lts",
+    "cases/BW/BW-[1-5]-[1-5].lts",
+    "cases/TA/TA-[1-5]-[1-5].lts",
+    "cases/TL/TL-[1-5]-[1-5].lts",
+    "cases/CM/CM-[1-5]-[1-5].lts",
+    "cases/RS/RS-[1-5]-[1-5].lts",
+    "cases/DP/DP-*.lts",
+    "cases/GR/GR-*.lts",
+]
+configs = ["mono-explicit", "mono-symbolic", "comp", "comp-R", "comp-RW", "comp-RWS"]
+repetitions = 1
+# Reduced from the paper's 15 min.
+timeout_s = 300
+# After a timeout/memout on X-n-k, larger instances X-n'-k' (n'>=n, k'>=k) of the
+# same family are not run for that configuration (they count as unsolved).
+skip_dominated = true
+check_case = "cases/DP/DP-2.lts"

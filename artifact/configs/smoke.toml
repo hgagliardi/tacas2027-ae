@@ -1,0 +1,24 @@
+# Smoke test: one small instance per benchmark family, every configuration.
+# Expected time: < 10 minutes.
+include = "base.toml"
+
+[run]
+level = "smoke"
+# TODO(author): one small instance of each family, solved by every configuration in a
+# few seconds.
+cases = [
+    "cases/AT/AT-2-2.lts",
+    "cases/BW/BW-2-2.lts",
+    "cases/TA/TA-2-2.lts",
+    "cases/TL/TL-2-2.lts",
+    "cases/CM/CM-2-2.lts",
+    "cases/RS/RS-2-2.lts",
+    "cases/DP/DP-2.lts",
+    "cases/GR/GR-2.lts",
+]
+configs = ["mono-explicit", "mono-symbolic", "comp", "comp-R", "comp-RW", "comp-RWS"]
+repetitions = 1
+timeout_s = 120
+skip_dominated = false
+# Used by `./artifact.sh check`.
+check_case = "cases/DP/DP-2.lts"

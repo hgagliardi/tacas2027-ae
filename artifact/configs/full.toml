@@ -1,0 +1,16 @@
+# Full benchmark of the paper (Section "Evaluation"): every instance, every
+# configuration, 15-minute timeout. Takes days; see the README for the estimate and
+# for running one family or one instance.
+include = "base.toml"
+
+[run]
+level = "full"
+cases = ["cases/**/*.lts"]
+configs = ["mono-explicit", "mono-symbolic", "comp", "comp-R", "comp-RW", "comp-RWS"]
+repetitions = 1
+timeout_s = 900
+# Skipping instances dominated by a timeout does not change which instances are
+# solved (larger instances of a family are not easier) and saves most of the time.
+# Use --no-skip-dominated to run literally every instance.
+skip_dominated = true
+check_case = "cases/DP/DP-2.lts"

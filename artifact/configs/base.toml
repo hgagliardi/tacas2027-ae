@@ -1,0 +1,105 @@
+# Shared definitions, included by smoke.toml, subset.toml and full.toml:
+# how MTSA is invoked, the synthesis engines, the acceleration techniques and the
+# named configurations used in the paper. Paths are relative to the artifact/ folder.
+#
+# Lines marked TODO(author) must be filled in before packaging the artifact.
+
+[mtsa]
+# MTSA fat jar + javabdd (javabdd is a system-scope dependency, not in the fat jar).
+classpath = ["jar/mtsa.jar", "jar/javabdd.jar"]
+java = "java"
+# Heap limit. Reviewers can override it with ARTIFACT_XMX=12g (see README).
+# Keep it ~2 GB below the memory given to Docker / the VM.
+java_opts = ["-Xmx6g", "-Djava.awt.headless=true"]
+# The fat jar's Main-Class is the GUI; batch mode is invoked explicitly.
+main_class = "ltsa.ui.LTSABatch"
+# Arguments after the main class. Placeholders: {case} {controller}
+args = ["-i", "{case}", "-c", "{controller}"]
+# Keyword the case files use for the synthesis problem (`<keyword> ||C = ...`).
+case_keyword = "gr1Synthesis"            # TODO(author)
+controller = "DirectedController"        # TODO(author)
+# An execution is "ok" when MTSA exits with 0 and prints METRIC_<result_metric>.
+# Its value (e.g. true/false for realizable) is the "result" column, and it is
+# compared across configurations as a sanity check.
+result_metric = "realizable"             # TODO(author): METRIC_* name, lowercase, no prefix
+# Metric with the synthesis time in seconds (the "time_s" column). If MTSA does not
+# print it, the wall-clock time of the Java process is used instead.
+time_metric = "synthesis_time"           # TODO(author)
+
+# ----------------------------------------------------------------------------
+# Engines. `keyword` replaces case_keyword in a copy of the case; `java_opts` and
+# `args` are appended to the command.
+# ----------------------------------------------------------------------------
+[engines.monolithic-explicit]
+keyword = "gr1Synthesis"                 # TODO(author)
+java_opts = []                           # TODO(author)
+
+[engines.monolithic-symbolic]
+keyword = "gr1Synthesis"                 # TODO(author)
+java_opts = []                           # TODO(author)
+
+[engines.compositional]
+keyword = "gr1Compositional"             # TODO(author)
+java_opts = []                           # TODO(author)
+
+# ----------------------------------------------------------------------------
+# Acceleration techniques of the compositional engine. For every compositional
+# configuration each technique is passed explicitly `on` or `off`, so MTSA's own
+# defaults never matter.
+# ----------------------------------------------------------------------------
+[techniques.reachable]   # reachable-state filtering of sub-plants
+on  = ["-Dgr1.comp.reachable=true"]      # TODO(author)
+off = ["-Dgr1.comp.reachable=false"]     # TODO(author)
+
+[techniques.winning]     # winning filter (warm start of the outer fixed point)
+on  = ["-Dgr1.comp.winning=true"]        # TODO(author)
+off = ["-Dgr1.comp.winning=false"]       # TODO(author)
+
+[techniques.soe]         # synthesis observational equivalence acceleration
+on  = ["-Dgr1.comp.soe=true"]            # TODO(author)
+off = ["-Dgr1.comp.soe=false"]           # TODO(author)
+
+# ----------------------------------------------------------------------------
+# Named configurations (the curves of the RQ1 figure). Any other combination can be
+# run by name without defining it: comp, comp+reachable, comp+r+s, comp+w, ...
+# ----------------------------------------------------------------------------
+[configs.mono-explicit]
+engine = "monolithic-explicit"
+label = "Monolithic (explicit)"
+
+[configs.mono-symbolic]
+engine = "monolithic-symbolic"
+label = "Monolithic (symbolic)"
+
+[configs.comp]
+engine = "compositional"
+techniques = []
+label = "Comp"
+
+[configs.comp-R]
+engine = "compositional"
+techniques = ["reachable"]
+label = "Comp + Reach"
+
+[configs.comp-RW]
+engine = "compositional"
+techniques = ["reachable", "winning"]
+label = "Comp + Reach + Win"
+
+[configs.comp-RWS]
+engine = "compositional"
+techniques = ["reachable", "winning", "soe"]
+label = "Comp + Reach + Win + SOE"
+
+# ----------------------------------------------------------------------------
+# How make_results.py builds the paper's tables.
+# ----------------------------------------------------------------------------
+[results]
+# RQ1: survival plot with these configurations, in this order.
+plot_configs = ["mono-explicit", "mono-symbolic", "comp", "comp-R", "comp-RW", "comp-RWS"]
+# RQ1 (speed on common instances) and RQ2 (scale) compare these two.
+baseline = "mono-symbolic"
+proposed = "comp-RWS"
+# Optional metric with log10 of the size of the monolithic state space of an instance,
+# used for the "orders of magnitude larger" claim of RQ2. Empty = not reported.
+state_space_metric = ""                  # TODO(author)
