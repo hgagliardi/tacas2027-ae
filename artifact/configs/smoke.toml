@@ -20,5 +20,5 @@ configs = ["mono-explicit", "mono-symbolic", "comp", "comp-R", "comp-RW", "comp-
 repetitions = 1
 timeout_s = 120
 skip_dominated = false
-# Used by `./artifact.sh check`.
-check_case = "cases/DP/DP-2.lts"
+# Used by `./artifact.sh check`: every smoke case with every configuration.
+check_cases = ["cases/smoke/*.lts"]

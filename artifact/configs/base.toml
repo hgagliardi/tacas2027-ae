@@ -16,30 +16,30 @@ main_class = "ltsa.ui.LTSABatch"
 # Arguments after the main class. Placeholders: {case} {controller}
 args = ["-i", "{case}", "-c", "{controller}"]
 # Keyword the case files use for the synthesis problem (`<keyword> ||C = ...`).
-case_keyword = "gr1Synthesis"            # TODO(author)
-controller = "DirectedController"        # TODO(author)
+case_keyword = "symbolicCompositional"
+controller = "Controller"
 # An execution is "ok" when MTSA exits with 0 and prints METRIC_<result_metric>.
 # Its value (e.g. true/false for realizable) is the "result" column, and it is
 # compared across configurations as a sanity check.
-result_metric = "realizable"             # TODO(author): METRIC_* name, lowercase, no prefix
+result_metric = "realizable"
 # Metric with the synthesis time in seconds (the "time_s" column). If MTSA does not
 # print it, the wall-clock time of the Java process is used instead.
-time_metric = "synthesis_time"           # TODO(author)
+time_metric = "synthesis_time_s"
 
 # ----------------------------------------------------------------------------
 # Engines. `keyword` replaces case_keyword in a copy of the case; `java_opts` and
 # `args` are appended to the command.
 # ----------------------------------------------------------------------------
 [engines.monolithic-explicit]
-keyword = "gr1Synthesis"                 # TODO(author)
+keyword = "heuristic"
 java_opts = []                           # TODO(author)
 
 [engines.monolithic-symbolic]
-keyword = "gr1Synthesis"                 # TODO(author)
+keyword = "symbolic"
 java_opts = []                           # TODO(author)
 
 [engines.compositional]
-keyword = "gr1Compositional"             # TODO(author)
+keyword = "symbolicCompositional"
 java_opts = []                           # TODO(author)
 
 # ----------------------------------------------------------------------------
@@ -48,16 +48,16 @@ java_opts = []                           # TODO(author)
 # defaults never matter.
 # ----------------------------------------------------------------------------
 [techniques.reachable]   # reachable-state filtering of sub-plants
-on  = ["-Dgr1.comp.reachable=true"]      # TODO(author)
-off = ["-Dgr1.comp.reachable=false"]     # TODO(author)
+on  = ["-Dsymbolic.reachableFilter=true"]
+off = ["-Dsymbolic.reachableFilter=false"]
 
 [techniques.winning]     # winning filter (warm start of the outer fixed point)
-on  = ["-Dgr1.comp.winning=true"]        # TODO(author)
-off = ["-Dgr1.comp.winning=false"]       # TODO(author)
+on  = ["-Dsymbolic.winningFilter=true"]
+off = ["-Dsymbolic.winningFilter=false"]
 
 [techniques.soe]         # synthesis observational equivalence acceleration
-on  = ["-Dgr1.comp.soe=true"]            # TODO(author)
-off = ["-Dgr1.comp.soe=false"]           # TODO(author)
+on  = ["-Dsymbolic.wsoe=true"]
+off = ["-Dsymbolic.wsoe=false"]
 
 # ----------------------------------------------------------------------------
 # Named configurations (the curves of the RQ1 figure). Any other combination can be
@@ -102,4 +102,4 @@ baseline = "mono-symbolic"
 proposed = "comp-RWS"
 # Optional metric with log10 of the size of the monolithic state space of an instance,
 # used for the "orders of magnitude larger" claim of RQ2. Empty = not reported.
-state_space_metric = ""                  # TODO(author)
+state_space_metric = "plant_states_log10"

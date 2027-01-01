@@ -11,13 +11,15 @@ configs/base.toml ([configs.<name>]) or built on the fly from their name:
     comp+reachable+winning     compositional with two techniques
     comp+r+w+s                 same with one-letter aliases (r, w, s)
 
-Usage (reviewers normally go through artifact.py instead):
+Usage: always through ./artifact.sh (see artifact.py), which maps
 
-    python3 run.py --config configs/smoke.toml
-    python3 run.py --config configs/full.toml --configs mono-symbolic comp+r+w+s \\
-                   --cases 'cases/AT/*.lts' --timeout 300
-    python3 run.py --resume results/full_2027-01-05_101500
-    python3 run.py --config configs/smoke.toml --check
+    ./artifact.sh smoke|subset|full [options]  ->  run.py --config configs/<level>.toml [options]
+    ./artifact.sh resume results/<run>         ->  run.py --resume results/<run>
+    ./artifact.sh check                        ->  run.py --config configs/smoke.toml --check
+
+For example:
+
+    ./artifact.sh full --configs mono-symbolic comp+r+w+s --cases 'cases/AT/*.lts' --timeout 300
 
 Each run creates <out-root>/<name>_<date>_<time>/ with
     settings.json     effective configuration (used by --resume)
@@ -114,7 +116,9 @@ def load_settings(config_path, overrides=None):
         "repetitions": run.get("repetitions", 1),
         "timeout_s": run.get("timeout_s", 900),
         "skip_dominated": run.get("skip_dominated", False),
-        "check_case": run.get("check_case", ""),
+        # Globs of the cases `--check` runs (legacy: a single `check_case`).
+        "check_cases": list(run.get("check_cases")
+                            or ([run["check_case"]] if run.get("check_case") else [])),
     }
     if os.environ.get("ARTIFACT_XMX"):
         settings["java_opts"] = [o for o in settings["java_opts"] if not o.startswith("-Xmx")]
@@ -388,7 +392,7 @@ def environment_report(settings):
 
 
 def check(settings):
-    """Validate Java, the jars and run the check case with every configuration."""
+    """Validate Java, the jars and run every check case with every configuration."""
     ok = True
 
     def report(name, good, detail):
@@ -404,19 +408,22 @@ def check(settings):
     version = ROOT / "jar" / "VERSION"
     if version.exists():
         print("     " + version.read_text().replace("\n", "\n     ").rstrip())
-    case = settings["check_case"]
-    report("check case", bool(case) and (ROOT / case).exists(), case or "<none>")
+    patterns = settings["check_cases"]
+    cases = expand_cases(patterns)
+    report("check cases", bool(cases),
+           f"{len(cases)} case(s) from {', '.join(patterns) or '<none>'}")
     if not ok:
         return False
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         (tmp / "logs").mkdir()
-        for config in settings["configs"]:
-            row = run_one(settings, case, config, 0, tmp)
-            report(f"mtsa {config}", row["status"] == "ok",
-                   f"status={row['status']} result={row['result']} time={row['time_s']}s")
-            if row["status"] != "ok":
-                print((tmp / "logs" / f"{row['run_id']}.log").read_text()[-3000:])
+        for case in cases:
+            for config in settings["configs"]:
+                row = run_one(settings, case, config, 0, tmp)
+                report(f"mtsa {Path(case).stem} {config}", row["status"] == "ok",
+                       f"status={row['status']} result={row['result']} time={row['time_s']}s")
+                if row["status"] != "ok":
+                    print((tmp / "logs" / f"{row['run_id']}.log").read_text()[-3000:])
     return ok
 
 
@@ -535,8 +542,7 @@ def main(argv=None):
             row = run_one(settings, case, config, rep, out_dir)
             append_result(out_dir, row)
             note_failure(row)
-            print(f"{row['status']} ({row['wall_time_s']} s"
-                  + (f", result={row['result']}" if row.get("result") is not None else "") + ")")
+            print(f"{row['status']} ({row['wall_time_s']} s)")
     except KeyboardInterrupt:
         print(f"\nInterrupted. To resume:  ./artifact.sh resume {rel}")
         sys.exit(130)

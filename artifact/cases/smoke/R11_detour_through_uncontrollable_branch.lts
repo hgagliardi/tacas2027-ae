@@ -1,0 +1,23 @@
+// El controlador elige entre dos caminos a a; uno pasa por una rama no controlable segura.
+M0 = A0,
+A0 = (a -> A1 | x -> X1 | c1 -> ERROR),
+A1 = (tau1 -> tau2 -> A2),
+X1 = (u1 -> A0 | u2 -> A0),
+A2 = (c -> A0).
+
+M1 = (c -> M1).
+M2 = ({a, x} -> M2).
+M3 = ({u1, u2} -> M3).
+
+||Plant = (M0||M1||M2||M3).
+
+set Alpha = {a, x, u1, u2, c1, tau1, tau2, c}
+fluent F1 = <a, Alpha\{a}>
+assert S1 = F1
+
+controllerSpec Goal = {
+liveness = {S1}
+controllable = {a, x, c1}
+}
+
+symbolicCompositional ||Controller = Plant~{Goal}.

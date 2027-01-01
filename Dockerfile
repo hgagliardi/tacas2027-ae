@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Self-contained image of the artifact: Java 21 + Python 3 (+ matplotlib) + MTSA jar,
-# benchmark cases, configurations, scripts and the paper's raw results.
+# benchmark cases, configurations and scripts.
 # Only results/ is mounted from the host (see artifact.sh).
 #
 # Built for linux/amd64 and linux/arm64 by build_image.sh.

@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # Runs the artifact inside Docker. Results are written to ./results on the host.
 #
-#   ./artifact.sh check                  validate the setup (1 minute)
+#   ./artifact.sh check                  validate the setup (every smoke case, every configuration)
 #   ./artifact.sh smoke                  smoke test (< 10 minutes)
 #   ./artifact.sh subset                 representative subset of the paper (see README)
 #   ./artifact.sh full                   full benchmark (days)
 #   ./artifact.sh resume results/<run>   continue an interrupted run
 #   ./artifact.sh results results/<run>  rebuild tables and figure of a run
-#   ./artifact.sh estimate <level>       estimated running time of a level
 #   ./artifact.sh configs                list configurations and techniques
 #   ./artifact.sh shell                  bash inside the container
 #   ./artifact.sh --help
@@ -16,23 +15,14 @@
 #   ARTIFACT_MEMORY=10g   memory limit of the container
 #   ARTIFACT_CPUS=2       CPU limit of the container
 #   ARTIFACT_XMX=8g       Java heap (default 6g; keep ~2 GB below the available memory)
-#   ARTIFACT_NATIVE=1     run without Docker (needs java >= 21 and python3 >= 3.11)
 set -euo pipefail
 cd "$(dirname "$0")"
 
 IMAGE="tacas27-gr1:1.0"
 mkdir -p results
 
-# ---- Without Docker (e.g. directly in the TACAS VM) ----
-if [ "${ARTIFACT_NATIVE:-0}" = "1" ]; then
-    [ -e artifact/results ] || ln -s ../results artifact/results
-    cd artifact
-    exec python3 artifact.py "$@"
-fi
-
-# ---- With Docker ----
 if ! command -v docker >/dev/null 2>&1; then
-    echo "ERROR: docker not found. Install Docker (see README) or run with ARTIFACT_NATIVE=1." >&2
+    echo "ERROR: docker not found. Install Docker (see README, Section 4)." >&2
     exit 1
 fi
 

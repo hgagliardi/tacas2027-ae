@@ -1,42 +1,38 @@
 #!/usr/bin/env python3
-"""Single entry point of the artifact (what ./artifact.sh runs inside Docker).
+"""Single entry point of the artifact. Always run it through ./artifact.sh, which runs
+it inside Docker:
 
-    python3 artifact.py check                     validate Java + jars, run one tiny case
-    python3 artifact.py smoke                     smoke test (< 10 min)
-    python3 artifact.py subset                    representative subset (see README)
-    python3 artifact.py full                      full benchmark of the paper (days)
-    python3 artifact.py resume results/<run>      continue an interrupted run
-    python3 artifact.py results results/<run>     (re)build tables and figure of a run
-    python3 artifact.py estimate subset           estimated running time of a level
-    python3 artifact.py configs                   list configurations and techniques
+    ./artifact.sh check                     validate Java + jars, run every smoke case
+    ./artifact.sh smoke                     smoke test (< 10 min)
+    ./artifact.sh subset                    representative subset (see README)
+    ./artifact.sh full                      full benchmark of the paper (days)
+    ./artifact.sh resume results/<run>      continue an interrupted run
+    ./artifact.sh results results/<run>     (re)build tables and figure of a run
+    ./artifact.sh configs                   list configurations and techniques
 
-smoke / subset / full accept the options of run.py, for example:
+smoke / subset / full accept the options of the runner: --cases, --configs, --timeout,
+--reps, --name, --skip-dominated / --no-skip-dominated (all of them with
+`./artifact.sh full --help`). For example:
 
-    python3 artifact.py full --cases 'cases/AT/*.lts' --configs mono-symbolic comp-RWS
-    python3 artifact.py full --cases cases/DP/DP-8.lts --timeout 900
-    python3 artifact.py subset --configs comp comp+soe comp+reachable+soe
+    ./artifact.sh full --cases 'cases/AT/*.lts' --configs mono-symbolic comp-RWS
+    ./artifact.sh full --cases cases/DP/DP-8.lts --timeout 900
+    ./artifact.sh subset --configs comp comp+soe comp+reachable+soe
 
-After a run, tables and the survival plot are written to results/<run>/summary/ and
-compared with the paper's results (paper-results/full/results.csv).
+After a run, tables and the survival plot are written to results/<run>/summary/.
 """
 
 import sys
 from pathlib import Path
 
-import estimate
 import make_results
 import run as runner
 
 ROOT = runner.ROOT
 LEVELS = ("smoke", "subset", "full")
-REFERENCE = ROOT / "paper-results" / "full" / "results.csv"
 
 
 def summarize(out_dir):
-    args = [str(out_dir)]
-    if REFERENCE.exists():
-        args += ["--reference", str(REFERENCE)]
-    make_results.main(args)
+    make_results.main([str(out_dir)])
 
 
 def list_configs():
@@ -64,26 +60,17 @@ def main():
         summarize(out)
     elif cmd == "resume":
         if not rest:
-            sys.exit("usage: artifact.py resume results/<run>")
+            sys.exit("usage: ./artifact.sh resume results/<run>")
         out = runner.main(["--resume", rest[0]])
         summarize(out)
     elif cmd == "results":
         if not rest:
-            sys.exit("usage: artifact.py results results/<run> [--reference FILE]")
-        if "--reference" in rest or not REFERENCE.exists():
-            make_results.main(rest)
-        else:
-            make_results.main([*rest, "--reference", str(REFERENCE)])
-    elif cmd == "estimate":
-        if not rest:
-            sys.exit("usage: artifact.py estimate <level> [--timeout S] [--slowdown X]")
-        if "--reference" not in rest:
-            rest += ["--reference", str(REFERENCE)]
-        estimate.main(rest)
+            sys.exit("usage: ./artifact.sh results results/<run>")
+        make_results.main(rest)
     elif cmd == "configs":
         list_configs()
     else:
-        sys.exit(f"Unknown command '{cmd}'. Run with --help.")
+        sys.exit(f"Unknown command '{cmd}'. Run ./artifact.sh --help.")
 
 
 if __name__ == "__main__":

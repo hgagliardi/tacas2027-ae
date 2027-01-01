@@ -1,6 +1,5 @@
 # Representative subset: reproduces the qualitative results of RQ1 and RQ2 in a few
-# hours on a laptop (TACAS asks for <= 8 h). Size it with:
-#     ./artifact.sh estimate subset
+# hours on a laptop (TACAS asks for <= 8 h).
 # TODO(author): the expected time below must match the README.
 include = "base.toml"
 
@@ -27,4 +26,4 @@ timeout_s = 300
 # After a timeout/memout on X-n-k, larger instances X-n'-k' (n'>=n, k'>=k) of the
 # same family are not run for that configuration (they count as unsolved).
 skip_dominated = true
-check_case = "cases/DP/DP-2.lts"
+check_cases = ["cases/smoke/*.lts"]

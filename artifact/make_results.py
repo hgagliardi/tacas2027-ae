@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Build the paper's tables and figure from a results folder of run.py.
 
-    python3 make_results.py results/subset_2027-01-05_101500
-    python3 make_results.py results/subset_... --reference ../paper-results/full/results.csv
+    ./artifact.sh results results/subset_2027-01-05_101500
 
 Writes <run>/summary/:
     summary.md            everything below, as Markdown (also printed)
@@ -11,7 +10,6 @@ Writes <run>/summary/:
     rq1_speedup.csv       baseline vs. proposed on the instances both solve
     rq2_table.csv         per family and configuration: solved and largest instance solved
     disagreements.csv     instances where two configurations report different results
-    comparison.csv        this run vs. the paper's results on the same instances
 
 Standard library only; the plot needs matplotlib (skipped with a notice if missing).
 """
@@ -166,24 +164,6 @@ def disagreements(agg, cases, configs):
     return rows
 
 
-def comparison(agg, ref_agg, cases, configs, timeout):
-    """Per configuration: solved here vs. solved in the reference on the same instances.
-    'expected' = solved in the reference within this run's timeout."""
-    rows = []
-    for k in configs:
-        keys = [(c, k) for c in cases if (c, k) in ref_agg and (c, k) in agg]
-        if not keys:
-            continue
-        here = {key for key in keys if agg[key]["status"] == "ok"}
-        ref = {key for key in keys if ref_agg[key]["status"] == "ok"}
-        expected = {key for key in ref if ref_agg[key]["time_s"] <= timeout}
-        rows.append({"config": k, "instances": len(keys),
-                     "solved_here": len(here), "solved_paper": len(ref),
-                     "solved_paper_within_this_timeout": len(expected),
-                     "only_here": len(here - ref), "only_paper": len(expected - here)})
-    return rows
-
-
 # ----------------------------------------------------------------------
 # Output
 # ----------------------------------------------------------------------
@@ -246,8 +226,6 @@ def main(argv=None):
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("run_dir", type=Path)
     p.add_argument("--timeout", type=int, help="timeout of the run (only without settings.json)")
-    p.add_argument("--reference", type=Path,
-                   help="paper results (results.csv or run folder) to compare against")
     args = p.parse_args(argv)
 
     run_dir = args.run_dir.resolve()
@@ -314,19 +292,6 @@ def main(argv=None):
            ("All configurations that solved an instance report the same result.\n" if not dis
             else f"**{len(dis)} instances with different results** (see disagreements.csv):\n\n"
             + md_table(dis))]
-
-    if args.reference:
-        if args.reference.exists():
-            ref_agg = aggregate(load_rows(args.reference))
-            cmp_rows = comparison(agg, ref_agg, cases, configs, timeout)
-            write_csv(out / "comparison.csv", cmp_rows)
-            md += ["\n## Comparison with the paper's results (same instances)\n",
-                   "`solved_paper_within_this_timeout` counts instances the paper solved in "
-                   f"at most {timeout} s, i.e. what this run should solve on comparable "
-                   "hardware. Small differences near the timeout are expected on other "
-                   "machines.\n\n", md_table(cmp_rows)]
-        else:
-            md.append(f"\n_(reference {args.reference} not found: comparison skipped)_\n")
 
     text = "".join(m if m.endswith("\n") else m + "\n" for m in md)
     (out / "summary.md").write_text(text)

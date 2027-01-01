@@ -9,7 +9,6 @@ need() { [ -e "$1" ] || { echo "MISSING: $1" >&2; fail=1; }; }
 need artifact/jar/mtsa.jar
 need artifact/jar/javabdd.jar
 need artifact/jar/VERSION
-need artifact/paper-results/full/results.csv
 need image/tacas27-gr1-amd64.tar.gz
 need image/tacas27-gr1-arm64.tar.gz
 need LICENSE

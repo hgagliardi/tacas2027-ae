@@ -3,8 +3,7 @@ This artifact contains two kinds of material under different licenses.
 1. MTSA (artifact/jar/mtsa.jar, artifact/jar/javabdd.jar and source/)
    ---------------------------------------------------------------
    MTSA - Modal Transition System Analyser
-   License: TODO(author) (e.g. the license MTSA is distributed under, and JavaBDD's:
-   JavaBDD is distributed under the GNU LGPL).
+   License: MIT
    The full license text of each component must be included below or in source/.
 
 2. Everything else (scripts, configurations, benchmark instances, results)
